@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generador de Música con IA</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .dashboard-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.15);
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            min-height: 80vh;
+        }
+
+        /* COLUMNA INFORMACIÓN */
+        .info-column {
+            background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+            color: white;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .info-content h1 {
+            font-size: 2.8em;
+            margin-bottom: 20px;
+            background: linear-gradient(45deg, #fff, #e74c3c);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .info-content .subtitle {
+            font-size: 1.3em;
+            margin-bottom: 30px;
+            opacity: 0.9;
+            line-height: 1.6;
+        }
+
+        .features {
+            margin: 30px 0;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            padding: 12px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+        }
+
+        .feature-icon {
+            font-size: 1.5em;
+            margin-right: 15px;
+            width: 40px;
+            text-align: center;
+        }
+
+        .feature-text {
+            flex: 1;
+        }
+
+        .feature-text h4 {
+            margin-bottom: 5px;
+            color: #f39c12;
+        }
+
+        .instructions {
+            background: rgba(255,255,255,0.1);
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .instructions h3 {
+            color: #f39c12;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .instructions ol {
+            padding-left: 20px;
+        }
+
+        .instructions li {
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+
+        /* COLUMNA FORMULARIO */
+        .form-column {
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            background: #f8f9fa;
+        }
+
+        .form-container {
+            max-width: 400px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .form-column h2 {
+            color: #2c3e50;
+            margin-bottom: 30px;
+            font-size: 2em;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #2c3e50;
+            font-size: 1.1em;
+        }
+
+        select, input[type="number"], input[type="file"] {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e1e8ed;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+
+        .file-input {
+            border: 2px dashed #bdc3c7;
+            padding: 25px;
+            text-align: center;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .file-input:hover {
+            border-color: #3498db;
+            background: #f8f9fa;
+        }
+
+        .file-input input {
+            display: none;
+        }
+
+        .generate-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(231, 76, 60, 0.3);
+        }
+
+        .generate-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 20px;
+            color: #3498db;
+            font-weight: bold;
+            padding: 15px;
+            background: rgba(52, 152, 219, 0.1);
+            border-radius: 10px;
+        }
+
+        .result {
+            display: none;
+            text-align: center;
+            margin-top: 20px;
+            padding: 25px;
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+            color: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(39, 174, 96, 0.3);
+        }
+
+        .download-btn {
+            display: inline-block;
+            padding: 15px 30px;
+            background: white;
+            color: #27ae60;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: bold;
+            margin-top: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .error {
+            display: none;
+            text-align: center;
+            margin-top: 20px;
+            padding: 20px;
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(231, 76, 60, 0.3);
+        }
+
+        .instrument-info {
+            font-size: 0.9em;
+            color: #7f8c8d;
+            margin-top: 5px;
+            font-style: italic;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .dashboard-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .info-column {
+                padding: 30px 20px;
+            }
+            
+            .form-column {
+                padding: 30px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- COLUMNA IZQUIERDA: INFORMACIÓN -->
+        <div class="info-column">
+            <div class="info-content">
+                <h1>🎵 Generador de Música IA</h1>
+                <p class="subtitle">Crea composiciones musicales únicas usando inteligencia artificial entrenada con deep learning</p>
+                
+                <div class="features">
+                    <div class="feature-item">
+                        <div class="feature-icon">🤖</div>
+                        <div class="feature-text">
+                            <h4>IA Especializada</h4>
+                            <p>Modelo LSTM entrenado con música de videojuegos</p>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">🎹</div>
+                        <div class="feature-text">
+                            <h4>Múltiples Instrumentos</h4>
+                            <p>15 instrumentos diferentes para elegir</p>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">🎮</div>
+                        <div class="feature-text">
+                            <h4>Estilo 8-bit</h4>
+                            <p>Especializado en sonidos de videojuegos clásicos</p>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">⚡</div>
+                        <div class="feature-text">
+                            <h4>Generación Rápida</h4>
+                            <p>Crea música original en segundos</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="instructions">
+                    <h3>📋 Cómo usar el generador:</h3>
+                    <ol>
+                        <li><strong>Selecciona</strong> el número de archivos a generar (1-10)</li>
+                        <li><strong>Elige</strong> el instrumento de tu preferencia</li>
+                        <li><strong>Define</strong> la longitud de cada canción en notas</li>
+                        <li><strong>Opcional:</strong> Sube un archivo MIDI como semilla</li>
+                        <li><strong>Haz clic</strong> en "Generar Música" y descarga</li>
+                    </ol>
+                </div>
+
+                <div class="instructions" style="margin-top: 20px; background: rgba(231, 76, 60, 0.1);">
+                    <h3>💡 Tip profesional:</h3>
+                    <p>Usa <strong>Lead 1 (square)</strong> para auténtico sonido 8-bit estilo NES, o sube un archivo MIDI como semilla para crear variaciones de tus canciones favoritas.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- COLUMNA DERECHA: FORMULARIO -->
+        <div class="form-column">
+            <div class="form-container">
+                <h2>Crear Música</h2>
+                
+                <form id="musicForm">
+                    <div class="form-group">
+                        <label for="num_files">🎵 Número de archivos:</label>
+                        <input type="number" id="num_files" name="num_files" min="1" max="10" value="3">
+                        <div class="instrument-info">Cantidad de canciones a generar</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="instrument">🎹 Instrumento principal:</label>
+                        <select id="instrument" name="instrument">
+                            {% for instrument in instruments %}
+                            <option value="{{ instrument.id }}">{{ instrument.name }}</option>
+                            {% endfor %}
+                        </select>
+                        <div class="instrument-info">Recomendado: Lead 1 para auténtico 8-bit</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="file_length">⏱️ Longitud por canción:</label>
+                        <input type="number" id="file_length" name="file_length" min="50" max="2000" value="500">
+                        <div class="instrument-info">500 notas ≈ 2 minutos de música</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>🎼 Archivo semilla (opcional):</label>
+                        <div class="file-input" onclick="document.getElementById('prime_file').click()">
+                            <span id="fileText">📁 Arrastra o haz clic para subir MIDI</span>
+                            <input type="file" id="prime_file" name="prime_file" accept=".mid,.midi">
+                        </div>
+                        <div class="instrument-info">La IA usará este archivo como inspiración</div>
+                    </div>
+
+                    <button type="button" class="generate-btn" onclick="generateMusic()">
+                        🎹 Generar Música
+                    </button>
+                </form>
+
+                <div id="loading" class="loading">
+                    ⏳ Generando música con IA... Esto puede tomar unos segundos.
+                </div>
+
+                <div id="result" class="result">
+                    <h3>✅ ¡Música generada exitosamente!</h3>
+                    <p>Tu composición única está lista para descargar.</p>
+                    <a id="downloadLink" class="download-btn" download>
+                        📥 Descargar Archivos MIDI
+                    </a>
+                </div>
+
+                <div id="error" class="error">
+                    <h3>❌ Error en la generación</h3>
+                    <p id="errorText"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function generateMusic() {
+            const loading = document.getElementById('loading');
+            const result = document.getElementById('result');
+            const error = document.getElementById('error');
+            const form = document.getElementById('musicForm');
+            
+            // Mostrar loading, ocultar otros
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('result').style.display = 'none';
+            document.getElementById('error').style.display = 'none';
+            
+            const formData = new FormData(form);
+            
+            fetch('/generate', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => {
+                if (!response.ok) {
+                    return response.json().then(err => { 
+                        throw new Error(err.error || 'Error del servidor'); 
+                    });
+                }
+                return response.blob();
+            })
+            .then(blob => {
+                const url = URL.createObjectURL(blob);
+                document.getElementById('downloadLink').href = url;
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('result').style.display = 'block';
+            })
+            .catch(error => {
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('errorText').textContent = error.message;
+                document.getElementById('error').style.display = 'block';
+                console.error('Error:', error);
+            });
+        }
+
+        // Manejar visualización del archivo subido
+        document.getElementById('prime_file').addEventListener('change', function(e) {
+            const fileText = document.getElementById('fileText');
+            if (this.files.length > 0) {
+                fileText.textContent = '✅ ' + this.files[0].name;
+            } else {
+                fileText.textContent = '📁 Arrastra o haz clic para subir MIDI';
+            }
+        });
+
+        // Efecto de arrastrar y soltar
+        const fileInput = document.querySelector('.file-input');
+        fileInput.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            fileInput.style.background = '#e8f4fd';
+            fileInput.style.borderColor = '#3498db';
+        });
+
+        fileInput.addEventListener('dragleave', () => {
+            fileInput.style.background = 'white';
+            fileInput.style.borderColor = '#bdc3c7';
+        });
+
+        fileInput.addEventListener('drop', (e) => {
+            e.preventDefault();
+            fileInput.style.background = 'white';
+            fileInput.style.borderColor = '#bdc3c7';
+            const files = e.dataTransfer.files;
+            if (files.length > 0 && files[0].name.match(/\.(mid|midi)$/i)) {
+                document.getElementById('prime_file').files = files;
+                document.getElementById('fileText').textContent = '✅ ' + files[0].name;
+            }
+        });
+    </script>
+</body>
+</html>
